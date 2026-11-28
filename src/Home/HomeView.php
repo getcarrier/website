@@ -43,6 +43,7 @@ final class HomeView implements View
         string $alt,
         ?string $caption = null,
         bool $lazy = true,
+        ?string $title = null,
     ): string {
         $size = is_file($this->version->file('images/' . $file))
             ? getimagesize($this->version->file('images/' . $file))
@@ -55,6 +56,7 @@ final class HomeView implements View
             height: $size === false ? null : $size[1],
             lazy: $lazy,
             caption: $caption === null ? null : $this->inline($caption),
+            title: $title,
         );
     }
 

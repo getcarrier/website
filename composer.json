@@ -14,9 +14,21 @@
             "App\\": "src/"
         }
     },
+    "scripts": {
+        "docs": "@php tempest docs:pull",
+        "build": [
+            "@php tempest static:clean --force",
+            "@php tempest static:generate",
+            "@php tempest docs:images"
+        ],
+        "check": "@php tempest site:check",
+        "tokens": "@php bin/tokens",
+        "dev": "@php tempest serve --port=8000"
+    },
     "minimum-stability": "stable",
     "prefer-stable": true,
     "config": {
-        "sort-packages": true
+        "sort-packages": true,
+        "process-timeout": 0
     }
 }

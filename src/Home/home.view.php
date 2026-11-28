@@ -20,7 +20,7 @@ use App\Home\HomeContent;
             </div>
         </div>
         <div class="hero__screen">
-            {!! $this->screenshot('tour.gif', 'A tour of the board: matrix, main menu, messages, editor, doors, teleconference, amber theme', lazy: false) !!}
+            {!! $this->screenshot('tour.gif', 'A tour of the board: matrix, main menu, messages, editor, doors, teleconference, amber theme', lazy: false, title: 'Board tour') !!}
         </div>
     </section>
 
