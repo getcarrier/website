@@ -902,6 +902,7 @@ pre {
 }
 
 .demo__screen {
+    position: relative;
     padding: var(--cell-height) var(--cell-width);
     overflow-x: auto;
 }
@@ -912,6 +913,85 @@ pre {
 
 .demo__screen .xterm-viewport {
     overflow-y: hidden !important;
+}
+
+/* File transfers from the board's file areas: a panel over the terminal screen. */
+.demo-transfer {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: min(420px, calc(100% - 2 * var(--space-4)));
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    font: 14px/20px var(--font-sans);
+    color: var(--ink);
+    background: var(--surface-raised);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-dos);
+}
+
+.demo-transfer[hidden] {
+    display: none;
+}
+
+.demo-transfer h3 {
+    margin: 0;
+    font: 600 16px/24px var(--font-sans);
+}
+
+.demo-transfer p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.demo-transfer__dim {
+    color: var(--ink-muted);
+}
+
+.demo-transfer__drop {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 96px;
+    padding: var(--space-3);
+    text-align: center;
+    background: var(--surface-sunken);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+}
+
+.demo-transfer__drop.is-over,
+.demo-transfer__drop:focus-within {
+    border-color: var(--brand);
+}
+
+.demo-transfer__drop input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.demo-transfer progress {
+    width: 100%;
+    accent-color: var(--brand);
+}
+
+.demo-transfer__error {
+    color: var(--danger);
+}
+
+.demo-transfer__ok {
+    color: var(--success);
+}
+
+.demo-transfer__actions {
+    display: flex;
+    gap: var(--space-2);
+    justify-content: flex-end;
 }
 
 .demo__actions {

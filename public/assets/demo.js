@@ -214,16 +214,188 @@ function setUp(root) {
         socket.onmessage = (event) => {
             if (event.data instanceof ArrayBuffer) {
                 term.write(new Uint8Array(event.data));
+            } else if (typeof event.data === 'string') {
+                control(event.data);
             }
         };
 
         socket.onclose = () => {
             setStatus('closed', 'no carrier');
+            closeTransfer();
 
             if (reconnect) {
                 reconnect.hidden = false;
             }
         };
+    };
+
+    // ------------------------------------------------------------ file transfers
+
+    // The board sends {"type":"download"} or {"type":"upload"} from its file areas, with links to
+    // its web listener (relative, so they resolve against the socket's host). A panel over the
+    // screen saves the file or picks one; Cancel sends Escape, the key the board waits for.
+    let transfer = null;
+    let uploading = null;
+
+    const boardUrl = (path) => {
+        const url = new URL(socket?.url ?? location.href);
+        url.protocol = url.protocol === 'wss:' ? 'https:' : url.protocol === 'ws:' ? 'http:' : url.protocol;
+
+        return new URL(path, url).toString();
+    };
+
+    const element = (tag, props = {}, ...children) => {
+        const node = Object.assign(document.createElement(tag), props);
+        node.append(...children);
+
+        return node;
+    };
+
+    const bytes = (size) => size < 1024 ? `${size} B` : size < 1048576 ? `${(size / 1024).toFixed(1)} KB` : `${(size / 1048576).toFixed(1)} MB`;
+
+    const openTransfer = (...children) => {
+        transfer ??= wrap.appendChild(element('div', { className: 'demo-transfer', role: 'dialog' }));
+        transfer.replaceChildren(...children);
+        transfer.hidden = false;
+        transfer.setAttribute('aria-labelledby', 'demo-transfer-title');
+    };
+
+    const closeTransfer = () => {
+        uploading?.abort();
+        uploading = null;
+
+        if (transfer) {
+            transfer.hidden = true;
+            transfer.replaceChildren();
+        }
+
+        if (!touch) {
+            term?.focus();
+        }
+    };
+
+    const showDownload = ({ url, name, size }) => {
+        const save = element('a', { href: boardUrl(url), download: name, className: 'cr-btn cr-btn--primary', textContent: 'Save file' });
+
+        openTransfer(
+            element('h3', { id: 'demo-transfer-title', textContent: 'Download' }),
+            element('p', {}, name, ' ', element('span', { className: 'demo-transfer__dim', textContent: `(${bytes(size)})` })),
+            element('p', { className: 'demo-transfer__dim', textContent: 'Your browser should start saving it. If it doesn’t, use the button.' }),
+            element('div', { className: 'demo-transfer__actions' },
+                element('button', { type: 'button', className: 'cr-btn cr-btn--secondary', textContent: 'Close', onclick: closeTransfer }),
+                save,
+            ),
+        );
+        save.click();
+    };
+
+    const showUpload = ({ url, label, maxBytes, accept }) => {
+        const input = element('input', { type: 'file', accept });
+        const picked = element('span', { textContent: touch ? 'Tap to choose a file' : 'Choose a file or drop it here' });
+        const drop = element('label', { className: 'demo-transfer__drop' }, picked, input);
+        const progress = element('progress', { value: 0, max: 1, hidden: true });
+        const state = element('p', { role: 'status' });
+        const cancel = element('button', {
+            type: 'button',
+            className: 'cr-btn cr-btn--secondary',
+            textContent: 'Cancel',
+            onclick: () => {
+                send('\x1b');
+                closeTransfer();
+            },
+        });
+
+        const start = (file) => {
+            if (!file || uploading) {
+                return;
+            }
+
+            if (file.size > maxBytes) {
+                state.className = 'demo-transfer__error';
+                state.textContent = `${file.name} is larger than ${bytes(maxBytes)}.`;
+
+                return;
+            }
+
+            picked.textContent = `${file.name} (${bytes(file.size)})`;
+            state.className = '';
+            state.textContent = 'Uploading…';
+            progress.hidden = false;
+
+            const xhr = new XMLHttpRequest();
+            uploading = xhr;
+            xhr.open('POST', `${boardUrl(url)}?name=${encodeURIComponent(file.name)}`);
+            xhr.upload.onprogress = (event) => {
+                progress.value = event.loaded / (event.total || file.size);
+            };
+            xhr.onload = () => {
+                let reply = {};
+
+                try {
+                    reply = JSON.parse(xhr.responseText);
+                } catch {
+                    // a proxy's error page
+                }
+
+                uploading = null;
+                state.className = reply.ok ? 'demo-transfer__ok' : 'demo-transfer__error';
+                state.textContent = reply.ok ? 'Received.' : (reply.message || 'The upload failed.');
+
+                if (reply.ok) {
+                    setTimeout(closeTransfer, 700);
+                } else {
+                    progress.hidden = true;
+                    cancel.textContent = 'Close';
+                    cancel.onclick = closeTransfer;
+                }
+            };
+            xhr.onerror = () => {
+                uploading = null;
+                progress.hidden = true;
+                state.className = 'demo-transfer__error';
+                state.textContent = 'The upload failed.';
+            };
+            xhr.send(file);
+        };
+
+        input.addEventListener('change', () => start(input.files[0]));
+        drop.addEventListener('dragover', (event) => {
+            event.preventDefault();
+            drop.classList.add('is-over');
+        });
+        drop.addEventListener('dragleave', () => drop.classList.remove('is-over'));
+        drop.addEventListener('drop', (event) => {
+            event.preventDefault();
+            drop.classList.remove('is-over');
+            start(event.dataTransfer.files[0]);
+        });
+
+        openTransfer(
+            element('h3', { id: 'demo-transfer-title', textContent: `Upload to ${label}` }),
+            element('p', { className: 'demo-transfer__dim', textContent: `Up to ${bytes(maxBytes)}${accept ? ` · ${accept.replaceAll(',', ' ')}` : ''}` }),
+            drop,
+            progress,
+            state,
+            element('div', { className: 'demo-transfer__actions' }, cancel),
+        );
+    };
+
+    const control = (text) => {
+        let message;
+
+        try {
+            message = JSON.parse(text);
+        } catch {
+            return;
+        }
+
+        if (message.type === 'download') {
+            showDownload(message);
+        } else if (message.type === 'upload') {
+            showUpload(message);
+        } else if (message.type === 'transfer-cancel') {
+            closeTransfer();
+        }
     };
 
     // ---------------------------------------------------------------------- taps
