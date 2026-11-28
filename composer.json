@@ -1,0 +1,22 @@
+{
+    "name": "carrier/website",
+    "description": "The Carrier website: homepage, documentation and live demo.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.5",
+        "league/commonmark": "^2.7",
+        "tempest/framework": "^3.21",
+        "tempest/highlight": "^2.30"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "config": {
+        "sort-packages": true
+    }
+}

@@ -1,0 +1,97 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650&display=swap");
+
+/* Carrier components. Every colour, size and radius comes from tokens.css. */
+
+body { margin: 0; background: var(--surface); color: var(--ink); font-family: var(--font-sans); }
+
+/* Button */
+.cr-btn {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  font: 600 14px/20px var(--font-sans);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent; border-radius: var(--radius-sm);
+  cursor: pointer; text-decoration: none;
+}
+.cr-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.cr-btn--primary { background: var(--brand); color: var(--on-brand); }
+.cr-btn--primary:hover { background: var(--brand-hover); }
+.cr-btn--secondary { background: var(--surface-raised); color: var(--ink); border-color: var(--line-strong); }
+.cr-btn--secondary:hover { border-color: var(--ink-muted); }
+.cr-btn--ghost { background: transparent; color: var(--link); }
+.cr-btn--ghost:hover { text-decoration: underline; }
+.cr-btn[disabled] { cursor: not-allowed; background: var(--surface-sunken); color: var(--ink-muted); border-color: var(--line); }
+
+/* Tag: protocols, kits, versions. The bitmap face at its native 16px. */
+.cr-tag {
+  display: inline-flex; align-items: center;
+  font: 16px/16px var(--font-vga);
+  padding: 2px var(--space-2);
+  color: var(--ink-muted);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  -webkit-font-smoothing: none; font-smooth: never;
+}
+.cr-tag--brand { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+.cr-tag--accent { color: var(--accent); border-color: var(--accent); }
+
+/* CodeBlock */
+.cr-code {
+  position: relative; margin: 0;
+  background: var(--surface-sunken); color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--radius-md);
+  padding: var(--space-4); overflow-x: auto;
+  font: 14px/22px var(--font-mono);
+}
+.cr-code__label {
+  position: absolute; top: var(--space-2); right: var(--space-3);
+  font: 16px/16px var(--font-vga); color: var(--ink-muted);
+  -webkit-font-smoothing: none;
+}
+.cr-code .prompt { color: var(--ink-muted); user-select: none; }
+.cr-code .comment { color: var(--ink-muted); }
+.cr-code .string { color: var(--accent); }
+.cr-code .keyword { color: var(--link); }
+.cr-code--inline { display: inline; padding: 1px 5px; border-radius: var(--radius-sm); font-size: 0.875em; }
+
+/* Terminal: a board screen or command output, drawn in 8×16 cells. */
+.cr-term {
+  display: inline-block; max-width: 100%;
+  background: var(--term-bg); color: var(--term-fg);
+  font: 16px/16px var(--font-vga);
+  border-radius: var(--radius-0);
+  box-shadow: var(--shadow-dos);
+  -webkit-font-smoothing: none;
+}
+.cr-term__title { display: flex; white-space: nowrap; overflow: hidden; color: var(--vga-cyan); }
+.cr-term__title .fill { flex: 1; overflow: hidden; }
+.cr-term__title .name { color: var(--vga-white); }
+.cr-term__body { margin: 0; padding: var(--cell-height) var(--cell-width); white-space: pre; overflow-x: auto; font: inherit; }
+.cr-term__body .c-cyan { color: var(--vga-light-cyan); }
+.cr-term__body .c-dim { color: var(--vga-dark-gray); }
+.cr-term__body .c-white { color: var(--vga-white); }
+.cr-term__body .c-yellow { color: var(--vga-yellow); }
+.cr-term__body .cursor { color: var(--vga-yellow); }
+@media (prefers-reduced-motion: no-preference) {
+  .cr-term__body .cursor { animation: cr-blink 1.06s steps(1) infinite; }
+}
+@keyframes cr-blink { 50% { opacity: 0; } }
+
+/* Callout: a full border and a raised ground. Never a coloured left stripe. */
+.cr-callout {
+  display: grid; gap: var(--space-2);
+  background: var(--surface-raised);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-md);
+  padding: var(--space-4);
+  font: 15px/24px var(--font-sans);
+}
+.cr-callout__label { font: 16px/16px var(--font-vga); color: var(--accent); -webkit-font-smoothing: none; }
+.cr-callout--warning { border-color: var(--signal); }
+.cr-callout--warning .cr-callout__label { color: var(--signal); }
+.cr-callout p { margin: 0; }
+
+/* AnsiRule: a shade-ramp divider in cells. Decorative; hide it from assistive tech. */
+.cr-rule {
+  display: block; overflow: hidden; white-space: nowrap;
+  font: 16px/16px var(--font-vga); color: var(--accent);
+  -webkit-font-smoothing: none; user-select: none;
+}
+.cr-rule--brand { color: var(--brand); }

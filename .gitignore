@@ -1,0 +1,9 @@
+/vendor/
+/.tempest/
+/storage/
+/.env
+# Build output of `composer build`: static pages and the docs images, never committed.
+/public/index.html
+/public/404/
+/public/docs/
+/public/demo/
