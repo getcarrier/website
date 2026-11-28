@@ -209,7 +209,7 @@ for (const path of paths.length ? paths : ['/']) {
                         await new Promise((done) => setTimeout(done, 60));
                     }
                     scrollTo({ top: 0, behavior: 'instant' });
-                    await Promise.all([...document.images].map((image) => image.decode().catch(() => null)));
+                    await Promise.race([Promise.all([...document.images].map((image) => image.decode().catch(() => null))), new Promise((done) => setTimeout(done, 3000))]);
                 })()`,
                 awaitPromise: true,
             });
