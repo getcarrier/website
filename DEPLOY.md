@@ -48,6 +48,11 @@ DEMO_SSH_PORT=2222
 
 These values are baked into the HTML at build time: after changing `.env`, deploy again.
 
+For local development without nginx (`composer dev`, or Herd serving `public/`), set
+`DEMO_WS_URL=ws://127.0.0.1:8080/ws` to reach a local board directly and run `composer build`
+again. The board accepts websockets from any origin, so this works across ports. Production
+keeps `/ws`.
+
 ### Deploy script
 
 Ploi: Site, Deploy script. Ploi fills in `{SITE_DIRECTORY}` and `{BRANCH}`. Use `php8.5`

@@ -25,6 +25,18 @@ composer docs          # php tempest docs:pull: clone or update getcarrier/docs 
 composer dev           # http://localhost:8000, every page rendered on request
 ```
 
+Locally there is no nginx in front of a board, so `/ws` goes nowhere and /demo says "no
+carrier". Point the demo straight at a running board's web listener instead (the board accepts
+a websocket from another origin):
+
+```ini
+DEMO_WS_URL=ws://127.0.0.1:8080/ws
+```
+
+Then run `composer build` again if you serve the static pages (Herd serves `public/`, so it
+shows the built `public/demo/index.html`): the URL is baked into the page. Production keeps
+the default `/ws`, proxied by nginx.
+
 ## Build it
 
 ```bash
