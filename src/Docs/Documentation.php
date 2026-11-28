@@ -16,7 +16,6 @@ use League\CommonMark\Extension\Table\Table;
 use League\CommonMark\Extension\Table\TableCell;
 use League\CommonMark\Extension\Table\TableRow;
 use League\CommonMark\Extension\Table\TableSection;
-use League\CommonMark\Node\Block\Paragraph;
 use League\CommonMark\Parser\MarkdownParser;
 use RuntimeException;
 use Tempest\Container\Singleton;
@@ -51,7 +50,12 @@ final class Documentation
         return $this->navigation[$version->name] ??= $this->readNavigation($version);
     }
 
-    /** The index and every page in reading order, then any page README.md doesn't list. */
+    /**
+     * The index (an empty slug) and every page in reading order, then any page README.md
+     * doesn't list.
+     *
+     * @return list<string>
+     */
     public function order(DocsVersion $version): array
     {
         $order = [''];

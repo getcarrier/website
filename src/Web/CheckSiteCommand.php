@@ -65,7 +65,7 @@ final readonly class CheckSiteCommand
             $ids[$url] = [];
 
             foreach ($document->querySelectorAll('[id]') as $element) {
-                $id = $element->getAttribute('id');
+                $id = $element->getAttribute('id') ?? '';
 
                 if (isset($ids[$url][$id])) {
                     $references[] = [$url, '#' . $id, 'duplicate id'];

@@ -11,6 +11,7 @@ namespace App\Web;
  */
 final class Screens
 {
+    /** @return array{?int, ?int} */
     public static function displaySize(
         ?int $width,
         ?int $height,

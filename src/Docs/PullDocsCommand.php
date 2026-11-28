@@ -113,7 +113,7 @@ final readonly class PullDocsCommand
     private function git(string ...$arguments): string
     {
         $process = proc_open(
-            ['git', ...$arguments],
+            ['git', ...array_values($arguments)],
             [
                 1 => ['pipe', 'w'],
                 2 => ['pipe', 'w'],

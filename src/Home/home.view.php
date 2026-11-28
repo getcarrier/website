@@ -70,14 +70,4 @@ use App\Home\HomeContent;
             </div>
         </div>
     </section>
-
-    <section class="home-section home-next" aria-labelledby="next">
-        <h2 id="next">Next</h2>
-        <ul class="next-links">
-            <li><a href="/docs/getting-started">Getting started</a>: create a board, call in, become the sysop and add a menu option.</li>
-            <li><a href="/docs">Documentation</a>: menus, modules, art, doors, transports and deployment.</li>
-            <li><a href="/demo">Demo board</a>: call a live Carrier board from the browser, or over telnet and SSH.</li>
-            <li><a :href="$this->site->repository">getcarrier/carrier</a> on GitHub: the source, issues and pull requests.</li>
-        </ul>
-    </section>
 </x-page>

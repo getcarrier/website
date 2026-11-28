@@ -40,7 +40,7 @@ async function draw() {
             noteBorderColor: token('line'),
             fontSize: '14px',
         },
-        sequence: { useMaxWidth: false },
+        sequence: { useMaxWidth: false, actorMargin: 32, width: 120 },
     });
 
     for (const [index, { block, source, original }] of blocks.entries()) {

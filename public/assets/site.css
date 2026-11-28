@@ -54,7 +54,6 @@ body {
     background: var(--surface);
     color: var(--ink);
     font: 400 16px/26px var(--font-sans);
-    font-feature-settings: "cv11", "ss01";
 }
 
 main {
@@ -655,8 +654,10 @@ pre {
     font-weight: 600;
 }
 
+/* Drawn at its own size; a wide diagram scrolls sideways rather than shrinking its text. */
 .diagram svg {
-    max-width: 100%;
+    display: block;
+    max-width: none;
     height: auto;
 }
 
@@ -847,16 +848,6 @@ pre {
     margin: 0;
 }
 
-.next-links {
-    margin: 0;
-    padding-left: var(--space-6);
-    max-width: 72ch;
-}
-
-.next-links li + li {
-    margin-top: var(--space-2);
-}
-
 @media (max-width: 1199px) {
     .hero {
         grid-template-columns: minmax(0, 1fr);
@@ -1005,9 +996,13 @@ pre {
     white-space: pre;
 }
 
+/* No programming ligatures: `->` and `!==` stay as typed. */
+pre,
 code,
-pre {
+.cr-code,
+.cr-code code {
     font-variant-ligatures: none;
+    font-feature-settings: "liga" 0, "calt" 0;
 }
 
 [hidden] {

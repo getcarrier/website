@@ -5,7 +5,9 @@
 //
 // Every path is captured full-page at desktop (1440) and phone (390) width, in the light and
 // the dark theme (prefers-color-scheme), as <out-dir>/<name>-<width>-<theme>.png.
-// CHROME overrides the browser binary.
+//
+// CONTRAST=1 also checks every text element against WCAG AA. WAIT=<ms> waits longer after
+// load (default 600), e.g. for the demo terminal to connect. CHROME overrides the browser.
 
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
