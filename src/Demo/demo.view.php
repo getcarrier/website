@@ -7,12 +7,15 @@ use App\Web\CodeBlocks;
     <section class="demo">
         <h1>Demo board</h1>
 
-        <div class="cr-term demo__term" data-terminal>
-            <div class="cr-term__title" aria-hidden="true">╔═╡ <span class="name">Carrier demo</span> ╞═╡ <span class="status" data-status>offline</span> ╞<span class="fill">{{ str_repeat('═', 160) }}</span>╗</div>
-            <div class="demo__screen">
-                <div data-screen :data-ws="$site->demoWebsocketUrl" role="application" aria-label="Board terminal, 80 by 25"></div>
-                <noscript><p class="demo__noscript">The browser terminal needs JavaScript.</p></noscript>
+        <div class="demo-call" data-call>
+            <div class="cr-term demo__term" data-terminal>
+                <div class="cr-term__title" aria-hidden="true">╔═╡ <span class="name">Carrier demo</span> ╞═╡ <span class="status" data-status>offline</span> ╞<span class="fill">{{ str_repeat('═', 160) }}</span>╗</div>
+                <div class="demo__screen">
+                    <div data-screen :data-ws="$site->demoWebsocketUrl" role="application" aria-label="Board terminal, 80 by 25"></div>
+                    <noscript><p class="demo__noscript">The browser terminal needs JavaScript.</p></noscript>
+                </div>
             </div>
+            <x-key-bar />
         </div>
         <p class="visually-hidden" aria-live="polite" data-status-text></p>
 

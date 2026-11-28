@@ -105,7 +105,7 @@ use App\Home\HomeContent;
         <div class="band__inner">
             <header class="band__head">
                 <h2 class="band__title" id="kits">Kits</h2>
-                <p><code>php carrier install &lt;kit&gt;</code> copies a kit's files into the board's <code>app/</code> and <code>resources/</code>, where they become the board's own code to edit. <code>composer create-project carrier/app</code> installs <code>board</code> and <code>web</code>. After an upgrade, <code>--force</code> replaces the files with the kit's current version.</p>
+                <p><code>php carrier install &lt;kit&gt;</code> copies a kit's files into the board's <code>app/</code> and <code>resources/</code>, where they become the board's own code to edit. The starter project, <code>carrier/app</code>, installs <code>board</code> and <code>web</code>. After an upgrade, <code>--force</code> replaces the files with the kit's current version.</p>
             </header>
             <ul class="kit-strip">
                 <li class="kit" :foreach="App\Home\HomeContent::KITS as $kit">
@@ -157,15 +157,18 @@ use App\Home\HomeContent;
             </header>
             <div class="demo-stage">
                 <div class="demo-stage__term">
-                    <div class="cr-term demo__term" data-terminal data-dial="click">
-                        <div class="cr-term__title" aria-hidden="true">╔═╡ <span class="name">Carrier demo</span> ╞═╡ <span class="status" data-status>offline</span> ╞<span class="fill">{{ str_repeat('═', 160) }}</span>╗</div>
-                        <div class="demo__screen">
-                            <div class="dial" data-dial-panel>
-                                <button class="cr-btn cr-btn--primary" type="button" data-dial-button hidden>Call the board</button>
-                                <noscript><p class="demo__noscript">The browser terminal needs JavaScript.</p></noscript>
+                    <div class="demo-call" data-call>
+                        <div class="cr-term demo__term" data-terminal data-dial="click">
+                            <div class="cr-term__title" aria-hidden="true">╔═╡ <span class="name">Carrier demo</span> ╞═╡ <span class="status" data-status>offline</span> ╞<span class="fill">{{ str_repeat('═', 160) }}</span>╗</div>
+                            <div class="demo__screen">
+                                <div class="dial" data-dial-panel>
+                                    <button class="cr-btn cr-btn--primary" type="button" data-dial-button hidden>Call the board</button>
+                                    <noscript><p class="demo__noscript">The browser terminal needs JavaScript.</p></noscript>
+                                </div>
+                                <div data-screen :data-ws="$this->site->demoWebsocketUrl" role="application" aria-label="Board terminal, 80 by 25" hidden></div>
                             </div>
-                            <div data-screen :data-ws="$this->site->demoWebsocketUrl" role="application" aria-label="Board terminal, 80 by 25" hidden></div>
                         </div>
+                        <x-key-bar />
                     </div>
                     <p class="visually-hidden" aria-live="polite" data-status-text></p>
                     <div class="demo__actions">

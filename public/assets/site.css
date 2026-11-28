@@ -1317,8 +1317,6 @@ code,
 .dial {
     display: grid;
     place-items: center;
-    width: 640px;
-    height: 400px;
 }
 
 .dial .demo__noscript {
@@ -1523,10 +1521,195 @@ code,
     white-space: nowrap;
 }
 
-@media (max-width: 720px) {
-    /* The terminal is 640px wide and scrolls; keep the Call button in view before it dials. */
-    .dial {
-        width: calc(100vw - 2 * var(--space-4) - 2 * var(--cell-width) - 2px);
-        max-width: 640px;
+
+/*
+ * The demo call: the terminal and, on touch screens, the key bar. demo.js scales the 80×25
+ * screen to fit when there is less than 640×400 of room and sets the holder to the scaled size.
+ */
+
+.demo-call {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: var(--space-3);
+    min-width: 0;
+    margin: 0 0 var(--space-6);
+}
+
+.demo-call .demo__term {
+    margin: 0;
+}
+
+/* The title row never makes the frame wider than the screen under it. */
+.demo__term .cr-term__title {
+    contain: inline-size;
+}
+
+.demo__screen {
+    overflow: hidden;
+}
+
+.demo__screen [data-screen] {
+    overflow: hidden;
+    touch-action: manipulation;
+}
+
+.dial {
+    width: min(640px, calc(100vw - 2 * var(--space-4) - 2 * var(--cell-width)));
+    height: auto;
+    aspect-ratio: 8 / 5;
+}
+
+.keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    width: 100%;
+    max-width: 720px;
+    touch-action: manipulation;
+}
+
+.keys button {
+    flex: 1 0 auto;
+    min-width: 44px;
+    min-height: 40px;
+    padding: 0 10px;
+    font: 600 14px/20px var(--font-sans);
+    color: var(--ink);
+    background: var(--surface-raised);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.keys button:active,
+.keys button[aria-pressed="true"] {
+    color: var(--on-brand);
+    background: var(--brand);
+    border-color: var(--brand);
+}
+
+.keys button:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+    .demo__screen {
+        padding: var(--space-1);
+    }
+}
+
+/* Short landscape screens: the key bar becomes two columns beside the terminal. */
+@media (orientation: landscape) and (max-height: 520px) {
+    .site-header {
+        position: static;
+    }
+
+    .demo {
+        padding-top: var(--space-2);
+    }
+
+    .demo h1 {
+        margin: 0 0 var(--space-2);
+        font-size: 20px;
+        line-height: 28px;
+    }
+
+    .demo__screen {
+        padding: var(--space-1);
+    }
+
+    .demo-call:has(.keys:not([hidden])) {
+        grid-template-columns: minmax(0, max-content) max-content;
+        justify-content: start;
+        align-items: start;
+    }
+
+    .keys {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(52px, auto));
+        align-content: start;
+        gap: 4px;
+        width: auto;
+    }
+
+    .keys button {
+        padding: 0 6px;
+    }
+}
+
+/* Full screen: the terminal and the key bar fill the viewport, inside the safe area. */
+.demo-call.is-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    grid-template-rows: auto auto;
+    justify-items: center;
+    align-items: start;
+    align-content: start;
+    margin: 0;
+    padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+    overflow: hidden;
+    background: var(--surface);
+}
+
+.demo-call.is-fullscreen .demo__term {
+    box-shadow: none;
+}
+
+.demo-call.is-fullscreen .keys {
+    max-width: none;
+}
+
+:root.has-fullscreen-call {
+    overflow: hidden;
+}
+
+/* The narrowest phones (320–400px): GitHub stays in the footer, the header keeps one row. */
+@media (max-width: 400px) {
+    .site-header__inner {
+        gap: var(--space-3);
+    }
+
+    .site-nav {
+        gap: var(--space-3);
+    }
+
+    .site-nav a[href^="https://github.com"] {
+        display: none;
+    }
+}
+
+/* Short landscape screens: drop the page heading from view so the terminal gets the height. */
+@media (orientation: landscape) and (max-height: 520px) {
+    .demo h1 {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    .keys {
+        grid-template-columns: repeat(3, minmax(48px, auto));
+    }
+}
+
+/* The rail marks hang 4px past the rails; at widths where the rails meet the window edge,
+   clip them rather than widen the page. */
+.band {
+    overflow-x: clip;
+}
+
+.keys button {
+    white-space: nowrap;
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+    .keys {
+        grid-template-columns: repeat(3, auto);
     }
 }

@@ -21,7 +21,7 @@ $description ??= 'A framework for bulletin board systems in PHP 8.5. One process
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <title>{{ $fullTitle }}</title>
     <meta name="description" :content="$description">
     <meta name="color-scheme" content="light dark">

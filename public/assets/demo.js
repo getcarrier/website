@@ -2,11 +2,18 @@
 // 80×25 like a real BBS screen. Binary websocket frames carry keystrokes and screen output;
 // text frames carry JSON control messages ({"type":"hello","cols":80,"rows":25}).
 //
-// <div data-terminal data-ws="/ws">: on /demo it dials as soon as the page loads; with
-// data-dial="click" (the homepage) it waits for the Call button and loads xterm.js then.
+// <div data-call> holds the terminal ([data-terminal]) and a key bar ([data-keys]). On /demo it
+// dials as soon as the page loads; with data-dial="click" (the homepage) it waits for the Call
+// button and loads xterm.js then.
+//
+// On a phone the whole 80×25 screen is scaled to fit, the key bar supplies the keys a phone
+// keyboard lacks, and taps reach the board as mouse clicks (the board turns SGR mouse tracking
+// on for web callers), so menu items, list rows and "press any key" prompts can be tapped.
 
 const COLS = 80;
 const ROWS = 25;
+const CELL_W = 8;
+const CELL_H = 16;
 const XTERM = '/assets/vendor/xterm/xterm.js';
 const XTERM_CSS = '/assets/vendor/xterm/xterm.css';
 
@@ -18,6 +25,19 @@ const theme = {
     brightBlack: '#555555', brightRed: '#ff5555', brightGreen: '#55ff55', brightYellow: '#ffff55',
     brightBlue: '#5555ff', brightMagenta: '#ff55ff', brightCyan: '#55ffff', brightWhite: '#ffffff',
 };
+
+const SEQUENCES = {
+    esc: '\x1b',
+    tab: '\t',
+    up: '\x1b[A',
+    down: '\x1b[B',
+    right: '\x1b[C',
+    left: '\x1b[D',
+    enter: '\r',
+    backspace: '\x7f',
+};
+
+const touch = window.matchMedia('(pointer: coarse)').matches;
 
 const loadXterm = () => {
     if (window.Terminal) {
@@ -49,15 +69,30 @@ const socketUrl = (configured) => {
     return url.toString();
 };
 
+const px = (value) => parseFloat(value) || 0;
+
 function setUp(root) {
-    const screen = root.querySelector('[data-screen]');
+    const call = root.closest('[data-call]') ?? root.parentElement;
+    const keys = call.querySelector('[data-keys]');
+    const wrap = root.querySelector('.demo__screen');
+    const holder = root.querySelector('[data-screen]');
+    const title = root.querySelector('.cr-term__title');
     const status = root.querySelector('[data-status]');
     const statusText = document.querySelector('[data-status-text]');
     const reconnect = document.querySelector('[data-reconnect]');
     const dialPanel = root.querySelector('[data-dial-panel]');
+    const embedded = root.dataset.dial === 'click';
     const encoder = new TextEncoder();
     let socket = null;
     let term = null;
+    let ctrlArmed = false;
+    let lastPointer = 'mouse';
+
+    const send = (data) => {
+        if (socket?.readyState === WebSocket.OPEN) {
+            socket.send(encoder.encode(data));
+        }
+    };
 
     const setStatus = (state, label) => {
         status.textContent = label;
@@ -68,14 +103,82 @@ function setUp(root) {
         }
     };
 
-    // Whole multiples of the 8×16 font only: 16px (640×400) or 32px (1280×800).
-    const fontSize = () => {
-        const available = root.parentElement.getBoundingClientRect().width - 2 * 8;
-        const byWidth = Math.floor(available / COLS / 8) * 16;
-        const byHeight = Math.floor((window.innerHeight - 200) / ROWS / 16) * 16;
+    // ------------------------------------------------------------------- fitting
 
-        return Math.max(16, Math.min(byWidth, byHeight, 32));
+    const fullscreen = () => call.classList.contains('is-fullscreen');
+
+    // The space the screen may use: the visible part of the page (which shrinks while a phone
+    // keyboard is open), minus what sits above the screen, the frame's own title and padding,
+    // and the key bar when it is below the screen.
+    const available = () => {
+        const viewport = window.visualViewport;
+        const viewportHeight = viewport ? viewport.height : window.innerHeight;
+        const wrapStyle = getComputedStyle(wrap);
+        const padX = px(wrapStyle.paddingLeft) + px(wrapStyle.paddingRight);
+        const padY = px(wrapStyle.paddingTop) + px(wrapStyle.paddingBottom);
+        const chrome = (title?.offsetHeight ?? 0) + padY;
+        const keysShown = keys && !keys.hidden;
+        const beside = keysShown && getComputedStyle(call).gridTemplateColumns.trim().split(/\s+/).length > 1;
+        const callStyle = getComputedStyle(call);
+        const gap = px(callStyle.columnGap) || 0;
+        const keysWidth = beside ? keys.getBoundingClientRect().width + gap : 0;
+        const keysHeight = keysShown && !beside ? keys.getBoundingClientRect().height + (px(callStyle.rowGap) || 0) : 0;
+        const width = call.clientWidth - px(callStyle.paddingLeft) - px(callStyle.paddingRight) - keysWidth - padX;
+        let height;
+
+        if (fullscreen()) {
+            height = call.clientHeight - px(callStyle.paddingTop) - px(callStyle.paddingBottom) - chrome - keysHeight;
+        } else if (embedded) {
+            // The homepage embed sits far down the page: size it for the viewport it will be
+            // scrolled into, not for where it is now.
+            height = viewportHeight - chrome - keysHeight - 24;
+        } else {
+            const top = root.getBoundingClientRect().top + window.scrollY;
+            height = viewportHeight - Math.max(0, top) - chrome - keysHeight - 16;
+        }
+
+        return { width, height };
     };
+
+    // Whole 16px or 32px steps keep the VGA font sharp; below 1× the screen is scaled down
+    // instead, so all 80 columns stay visible on a phone. The holder is clipped to the scaled
+    // size, because a scaled element keeps its full layout size.
+    const fit = () => {
+        if (!term) {
+            return;
+        }
+
+        const { width, height } = available();
+        const scale = Math.min(width / (COLS * CELL_W), height / (ROWS * CELL_H));
+        const xterm = holder.querySelector('.xterm');
+
+        if (scale >= 1) {
+            term.options.fontSize = Math.min(2, Math.floor(scale)) * CELL_H;
+
+            if (xterm) {
+                xterm.style.transform = '';
+            }
+
+            holder.style.width = '';
+            holder.style.height = '';
+
+            return;
+        }
+
+        term.options.fontSize = CELL_H;
+
+        if (xterm) {
+            const factor = Math.max(0.3, scale);
+            xterm.style.transformOrigin = '0 0';
+            xterm.style.transform = `scale(${factor})`;
+            holder.style.width = `${Math.floor(COLS * CELL_W * factor)}px`;
+            holder.style.height = `${Math.floor(ROWS * CELL_H * factor)}px`;
+        }
+    };
+
+    const refit = () => requestAnimationFrame(fit);
+
+    // ---------------------------------------------------------------- connection
 
     const connect = () => {
         if (reconnect) {
@@ -86,7 +189,7 @@ function setUp(root) {
         setStatus('dialing', 'dialing');
 
         try {
-            socket = new WebSocket(socketUrl(screen.dataset.ws));
+            socket = new WebSocket(socketUrl(holder.dataset.ws));
         } catch (error) {
             setStatus('closed', 'no carrier');
 
@@ -102,7 +205,10 @@ function setUp(root) {
         socket.onopen = () => {
             setStatus('connected', 'connected');
             socket.send(JSON.stringify({ type: 'hello', cols: COLS, rows: ROWS }));
-            term.focus();
+
+            if (!touch) {
+                term.focus();
+            }
         };
 
         socket.onmessage = (event) => {
@@ -120,6 +226,117 @@ function setUp(root) {
         };
     };
 
+    // ---------------------------------------------------------------------- taps
+
+    // On a scaled screen xterm.js works out the wrong cell from a tap (it uses its unscaled cell
+    // size), so taps are handled here: the cell comes from the screen's size on the page, and the
+    // click goes to the board in SGR form, as xterm.js sends a mouse click. Desktop mice keep
+    // xterm's own handling. Taps don't focus the terminal, so the phone keyboard stays closed.
+    const mouseTracking = () => {
+        const mode = term?.modes?.mouseTrackingMode;
+
+        return mode !== undefined && mode !== 'none';
+    };
+
+    holder.addEventListener('pointerdown', (event) => {
+        lastPointer = event.pointerType;
+
+        if (event.pointerType !== 'mouse') {
+            event.preventDefault(); // no emulated mousedown/mouseup for xterm.js
+        }
+    }, { capture: true });
+
+    holder.addEventListener('click', (event) => {
+        if (lastPointer === 'mouse' || !mouseTracking()) {
+            return;
+        }
+
+        const rect = holder.querySelector('.xterm-screen').getBoundingClientRect();
+        const col = Math.min(COLS, Math.max(1, Math.floor((event.clientX - rect.left) / (rect.width / COLS)) + 1));
+        const line = Math.min(ROWS, Math.max(1, Math.floor((event.clientY - rect.top) / (rect.height / ROWS)) + 1));
+
+        send(`\x1b[<0;${col};${line}M\x1b[<0;${col};${line}m`);
+    }, { capture: true });
+
+    // ------------------------------------------------------------------- key bar
+
+    const textarea = () => holder.querySelector('.xterm-helper-textarea');
+
+    const setCtrl = (on) => {
+        ctrlArmed = on;
+        keys?.querySelector('[data-key="ctrl"]')?.setAttribute('aria-pressed', String(on));
+    };
+
+    // The phone keyboard stays closed while menus are tapped; the Keyboard key opens and closes it.
+    const setKeyboard = (open) => {
+        const input = textarea();
+
+        if (!input) {
+            return;
+        }
+
+        input.setAttribute('inputmode', open ? 'text' : 'none');
+        keys?.querySelector('[data-key="keyboard"]')?.setAttribute('aria-pressed', String(open));
+        input.blur();
+
+        if (open) {
+            input.focus();
+        }
+    };
+
+    const setFullscreen = async (on) => {
+        call.classList.toggle('is-fullscreen', on);
+        document.documentElement.classList.toggle('has-fullscreen-call', on);
+        keys?.querySelector('[data-key="fullscreen"]')?.setAttribute('aria-pressed', String(on));
+
+        try {
+            if (on && !document.fullscreenElement && call.requestFullscreen) {
+                await call.requestFullscreen({ navigationUI: 'hide' });
+            } else if (!on && document.fullscreenElement) {
+                await document.exitFullscreen();
+            }
+        } catch (error) {
+            // iOS Safari has no element fullscreen; the fixed full-page layout stands in for it.
+        }
+
+        refit();
+    };
+
+    document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement && fullscreen()) {
+            setFullscreen(false);
+        }
+
+        refit();
+    });
+
+    if (keys) {
+        keys.addEventListener('pointerdown', (event) => event.preventDefault()); // keep focus where it is
+
+        keys.addEventListener('click', (event) => {
+            const button = event.target.closest('button[data-key]');
+
+            if (!button || !term) {
+                return;
+            }
+
+            const key = button.dataset.key;
+
+            if (key === 'ctrl') {
+                setCtrl(!ctrlArmed);
+            } else if (key === 'keyboard') {
+                setKeyboard(textarea()?.getAttribute('inputmode') === 'none');
+            } else if (key === 'fullscreen') {
+                setFullscreen(!fullscreen());
+            } else if (SEQUENCES[key]) {
+                send(SEQUENCES[key]);
+                setCtrl(false);
+            }
+        });
+    }
+
+    // --------------------------------------------------------------------- start
+
     const start = async () => {
         await loadXterm();
         await document.fonts.load('16px "Web437 IBM VGA 8x16"');
@@ -128,7 +345,7 @@ function setUp(root) {
             cols: COLS,
             rows: ROWS,
             fontFamily: '"Web437 IBM VGA 8x16", monospace',
-            fontSize: 16,
+            fontSize: CELL_H,
             lineHeight: 1,
             letterSpacing: 0,
             fontWeightBold: 'normal',
@@ -140,28 +357,44 @@ function setUp(root) {
         });
 
         term.onData((data) => {
-            if (socket?.readyState === WebSocket.OPEN) {
-                socket.send(encoder.encode(data));
+            // Ctrl on the key bar applies to the next key, including letters from the phone keyboard.
+            if (ctrlArmed && data.length === 1 && /[a-z@[\\\]^_]/i.test(data)) {
+                setCtrl(false);
+                send(String.fromCharCode(data.toUpperCase().charCodeAt(0) & 0x1f));
+
+                return;
             }
+
+            send(data);
         });
 
         if (dialPanel) {
             dialPanel.hidden = true;
         }
 
-        screen.hidden = false;
-        term.open(screen);
-        term.options.fontSize = fontSize();
+        if (keys) {
+            keys.hidden = !touch;
+        }
+
+        holder.hidden = false;
+        term.open(holder);
+
+        if (touch) {
+            textarea()?.setAttribute('inputmode', 'none');
+            textarea()?.setAttribute('enterkeyhint', 'send');
+        }
+
+        fit();
         connect();
 
-        window.addEventListener('resize', () => {
-            term.options.fontSize = fontSize();
-        });
+        window.addEventListener('resize', refit);
+        window.addEventListener('orientationchange', () => setTimeout(fit, 150));
+        window.visualViewport?.addEventListener('resize', refit);
     };
 
     reconnect?.addEventListener('click', connect);
 
-    if (root.dataset.dial === 'click') {
+    if (embedded) {
         const button = root.querySelector('[data-dial-button]');
         button.hidden = false;
         button.addEventListener('click', () => {
