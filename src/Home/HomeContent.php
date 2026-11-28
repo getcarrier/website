@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace App\Home;
 
 /**
- * The homepage's words, taken from the monorepo README ("What's in the box", "A taste",
- * "Screenshots"). Inline Markdown; the view renders it. The docs themselves are never copied
- * here: they are pulled from getcarrier/docs.
+ * Words and code for the homepage. The code samples are real: each one is the code (or an
+ * excerpt of it) in carrier/framework's kits that draws the screen shown next to it.
  */
 final class HomeContent
 {
@@ -17,157 +16,122 @@ final class HomeContent
 
     public const string REQUIREMENTS = 'Needs PHP 8.5 (CLI) with the `gmp`, `mbstring`, `openssl`, `pdo_sqlite`, `sodium` and `pcntl` extensions, and Composer 2.';
 
-    /** @var list<array{file: string, alt: string, caption: string}> */
-    public const array SCREENSHOTS = [
-        [
-            'file' => 'matrix.png',
-            'alt' => 'Login matrix',
-            'caption' => 'The login matrix. The art marks where the lightbar goes with `%VM1`.',
-        ],
-        [
-            'file' => 'main-menu.png',
-            'alt' => 'Main menu',
-            'caption' => 'The main menu. Display codes fill the side panel.',
-        ],
-        [
-            'file' => 'message-read.png',
-            'alt' => 'Reading a message',
-            'caption' => 'Message areas with last-read pointers and quoting.',
-        ],
-        [
-            'file' => 'editor.png',
-            'alt' => 'Full-screen editor',
-            'caption' => 'The full-screen editor, here with a quoted reply.',
-        ],
-        [
-            'file' => 'teleconference.png',
-            'alt' => 'Teleconference',
-            'caption' => 'Teleconference: two telnet callers and one in the browser.',
-        ],
-        [
-            'file' => 'glowcrawl.png',
-            'alt' => 'Glowcrawl',
-            'caption' => 'Glowcrawl, one of three native door games.',
-        ],
-        [
-            'file' => 'whos-online.png',
-            'alt' => "Who's online",
-            'caption' => "Who's online, across every transport.",
-        ],
-        [
-            'file' => 'main-menu-amber.png',
-            'alt' => 'Amber theme',
-            'caption' => 'The same board in the amber theme.',
-        ],
-    ];
+    /** The main menu in the board kit's app/Menus.php. */
+    public const string MAIN_MENU = <<<'PHP'
+        $menus->define('main', function (MenuDefinition $menu) {
+            $menu->title('Main menu')->art('main');
+            $menu->option('M', 'Message areas')->goto('messages');
+            $menu->option('E', 'E-mail  (|NM new)')->module(Modules\Mail::class);
+            $menu->option('C', 'Teleconference')->module(Modules\Teleconference::class);
+            $menu->option('D', 'Door games')->goto('doors');
+            $menu->option('O', 'Oneliners')->module(Modules\Oneliners::class);
+            $menu->option('B', 'Bulletins')->module(Modules\Bulletins::class);
+            $menu->option('V', 'Voting booth')->module(Modules\Voting::class);
+            $menu->option('W', "Who's online")->module(Modules\WhosOnline::class);
+            $menu->option('L', 'Last callers')->module(Modules\LastCallers::class);
+            $menu->option('U', 'User list')->module(Modules\UserList::class);
+            $menu->option('P', 'Page a node')->module(Modules\PageNode::class);
+            $menu->option('Y', 'Page the sysop')
+                ->module(Modules\PageNode::class, ['sysop' => true]);
+            $menu->option('F', 'Feedback to sysop')->module(Modules\Feedback::class);
+            $menu->option('I', 'System info')->module(Modules\SystemInfo::class);
+            $menu->option('S', 'Your settings')->module(Modules\Settings::class);
+            $menu->option('!', 'Sysop menu')->goto('sysop')->acs('SY');
+            $menu->option('G', 'Goodbye')->logoff();
+        });
+        PHP;
 
-    /** @var list<array{area: string, what: string}> */
-    public const array IN_THE_BOX = [
-        [
-            'area' => 'Transports',
-            'what' => 'Telnet with option negotiation (NAWS, TTYPE, binary, raw-TCP fallback). An SSH-2 server written in PHP. RLogin with auto-login. A websocket + xterm.js browser terminal.',
-        ],
-        [
-            'area' => 'SSH',
-            'what' => 'curve25519-sha256 and diffie-hellman-group14-sha256 key exchange. ssh-ed25519 and rsa-sha2-256/512 host keys. AES-GCM, and AES-CTR with HMAC-SHA2/SHA1. Strict KEX (Terrapin). Password and keyboard-interactive auth against the user table. Guest logins (`new`, `guest`, `bbs`) go to the matrix.',
-        ],
-        [
-            'area' => 'Terminal',
-            'what' => 'Probes for ANSI, screen size, UTF-8 vs CP437 and CTerm/SyncTERM. CP437 ⇄ UTF-8 conversion on the way out. Colours go out as exact VGA (24-bit or 256-colour) on modern terminals, so the caller\'s colour theme can\'t turn dark gray into black. A key decoder for arrows, function keys and the telnet CR/LF rules. Line editing, hotkeys, prompts, baud-rate emulation.',
-        ],
-        [
-            'area' => 'Art',
-            'what' => '`.ans`/`.asc` (CP437) and `.pipe`/`.utf8ans` (UTF-8) files, with SAUCE read and write and iCE colours. A canvas renderer that is correct on xterm-style and CTerm-style terminals. Random art variants and terminal-width variants. HTML export.',
-        ],
-        [
-            'area' => 'Codes',
-            'what' => 'Mystic/Renegade pipe colours (`|00`–`|31`), screen codes (`|CL |PA |[X10 |$R20`), and ENiGMA-style display codes (`%UN`, `|BN`, …).',
-        ],
-        [
-            'area' => 'Views',
-            'what' => 'Art can hold ENiGMA-style view markers: `%ET1` for an input field, `%VM1` for a lightbar menu, `%TL1` for a text label. The BBS draws its widgets wherever the artist placed them.',
-        ],
-        [
-            'area' => 'Menus',
-            'what' => 'Hotkey or lightbar style, history, fallback menus, on-enter steps, forwarding, global commands, and ACS on menus and options.',
-        ],
-        [
-            'area' => 'ACS',
-            'what' => 'ENiGMA syntax: `SL20`, `GM[sysops]`, `FL[A]`, `!`, `&`, `|`, parentheses, and adjacent terms ANDed.',
-        ],
-        [
-            'area' => 'Doors',
-            'what' => 'Native PHP doors are modules marked `#[Door]`. External doors run over stdio with DOOR.SYS, DOOR32.SYS, DORINFO*n*.DEF or CHAIN.TXT drop files. Node limits and minimum time left are enforced.',
-        ],
-        [
-            'area' => 'BBS',
-            'what' => 'Login matrix, apply, logon sequence, message conferences and areas with last-read pointers and quoting, a full-screen editor, private e-mail, oneliners, last callers, who\'s online, user list, teleconference, node paging, bulletins, voting booth, settings (theme, menu style, charset, colours, baud), system stats, and sysop tools (user editor, broadcast, kick, new areas, log viewer).',
-        ],
-        [
-            'area' => 'Games',
-            'what' => 'Glowcrawl (roguelike), Viper (snake), Hi-Lo (cards, with credits saved between calls), and The Oracle (an external door that reads DOOR32.SYS).',
-        ],
-    ];
+    /** The board kit's app/Modules/WhosOnline.php, whole. */
+    public const string WHOS_ONLINE = <<<'PHP'
+        final class WhosOnline extends Module
+        {
+            protected string $activity = "Checking who's online";
 
-    public const string TASTE_INTRO = 'Nothing is registered by hand: Tempest discovers config files, menus, doors, display codes, access checks, web routes, event handlers and console commands in `app/`.';
+            public function handle(Session $session, Terminal $terminal): void
+            {
+                $this->header($terminal, $session, "Who's online", 'whosonline');
+                $terminal->writeln('|08 Node  ' . Fmt::cell('Handle', 20) . Fmt::cell('Location', 18) . Fmt::cell('Doing', 26) . 'Via');
+                $terminal->writeln(Fmt::rule(78));
 
-    /** @var list<array{intro: string, code: string}> */
-    public const array TASTE = [
-        [
-            'intro' => 'The board\'s structure is one class:',
-            'code' => <<<'PHP'
-                final class Menus implements \Carrier\Menu\Menus
-                {
-                    public function define(MenuRegistry $menus): void
-                    {
-                        $menus->define('main', function (MenuDefinition $menu) {
-                            $menu->title('Main menu')->art('main');
-                            $menu->option('M', 'Message areas')->goto('messages');
-                            $menu->option('E', 'E-mail  (|NM new)')->module(Modules\Mail::class);
-                            $menu->option('!', 'Sysop menu')->goto('sysop')->acs('SY');
-                            $menu->option('G', 'Goodbye')->logoff();
-                        });
-                    }
-                }
-                PHP,
-        ],
-        [
-            'intro' => 'A feature is a module. Each caller runs in its own fiber, so the code reads top to bottom, and `ask()` waits for this caller while every other node keeps going:',
-            'code' => <<<'PHP'
-                final class Rumors extends Module
-                {
-                    public function handle(Session $session, Terminal $terminal): ?Next
-                    {
-                        $this->header($terminal, $session, 'Rumors');
-                        $rumor = trim((string) $terminal->ask('|03Your rumor |08» |15', 72));
+                for ($node = 1; $node <= $session->nodes->maxNodes(); $node++) {
+                    $other = $session->nodes->node($node);
 
-                        if ($rumor !== '') {
-                            $terminal->writeln("\r\n|07Thanks, |15|UN|07. Your secret is safe with us.");
+                    if ($other === null) {
+                        if ($node <= 4) {
+                            $terminal->writeln(sprintf(' |08%4d  waiting for a call', $node));
                         }
 
-                        $terminal->pause();
-
-                        return null; // back to the menu
+                        continue;
                     }
+
+                    $terminal->writeln(sprintf(
+                        ' |15%4d  %s%s |03%s |07%s |08%s',
+                        $node,
+                        $other === $session ? '|14' : '|11',
+                        Fmt::cell($other->user?->handle ?? '(logging in)', 19),
+                        Fmt::cell($other->user?->location ?? '', 17),
+                        Fmt::cell($other->activity, 25),
+                        strtoupper($other->connection->protocol()),
+                    ));
                 }
-                PHP,
+
+                $terminal->writeln(Fmt::rule(78));
+                $terminal->pause();
+            }
+        }
+        PHP;
+
+    /** The games kit's Viper: a native door is a module with an attribute. */
+    public const string NATIVE_DOOR = <<<'PHP'
+        #[Door(
+            'viper',
+            title: 'Viper',
+            description: 'The snake game, at 2400 baud speeds.',
+            order: 2,
+        )]
+        final class Viper extends DoorGame
+        PHP;
+
+    /** The games kit's app/Config/doors.config.php: The Oracle, a separate program. */
+    public const string EXTERNAL_DOOR = <<<'PHP'
+        new DoorDefinition(
+            name: 'fortune',
+            title: 'The Oracle (external door)',
+            description: 'A separate program reading DOOR32.SYS over stdio.',
+            command: [PHP_BINARY, root_path('doors/fortune/fortune.php'), '{dropFile}'],
+            cwd: root_path('doors/fortune'),
+            dropFile: 'door32',
+            encoding: 'utf8',
+            maxNodes: 4,
+            order: 90,
+        ),
+        PHP;
+
+    /**
+     * The kits in carrier/framework, what `php carrier install <kit>` copies into a board.
+     *
+     * @var list<array{name: string, adds: string, note: string}>
+     */
+    public const array KITS = [
+        [
+            'name' => 'board',
+            'adds' => 'The BBS. `app/Menus.php`, the config files, the modules (login, messages, e-mail, teleconference, oneliners, voting, bulletins, settings, sysop tools), models, migrations and the default theme.',
+            'note' => 'Installed by create-project',
         ],
         [
-            'intro' => 'A display code works in art (`%NM`), in strings (`|NM`) and, with a matching `#[AccessCheck]`, in ACS strings (`NM1`):',
-            'code' => <<<'PHP'
-                #[DisplayCode('NM')]
-                public function newMail(Session $session): int
-                {
-                    return Mail::unreadFor($session->user()->key());
-                }
-                PHP,
+            'name' => 'web',
+            'adds' => 'The browser terminal. An xterm.js page with the VGA font, and `app/Web/StatusApi.php` for the who\'s online, last callers and oneliners panel beside it.',
+            'note' => 'Installed by create-project',
         ],
         [
-            'intro' => 'A door game is a module with an attribute:',
-            'code' => <<<'PHP'
-                #[Door('glowcrawl', title: 'Glowcrawl', acs: 'SL20', order: 1)]
-                final class Glowcrawl extends DoorGame { … }
-                PHP,
+            'name' => 'games',
+            'adds' => 'Glowcrawl, Viper and Hi-Lo Casino in `app/Doors/`, and The Oracle in `doors/fortune/` with its entry in `app/Config/doors.config.php`.',
+            'note' => '',
+        ],
+        [
+            'name' => 'amber',
+            'adds' => 'A second theme in `resources/themes/amber/`, styled after an amber monochrome monitor. Callers choose it in their settings.',
+            'note' => '',
         ],
     ];
 }

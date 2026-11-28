@@ -9,15 +9,16 @@ Two things run on the Ploi server (nginx, PHP 8.5):
    go straight to the board through the firewall.
 
 ```
-browser ── https://<domain>/        nginx ── public/**/index.html (static)
-        └─ wss://<domain>/ws        nginx ── 127.0.0.1:8080  ┐
-telnet <domain> 2323  ───────────────────────────────────────┤ php carrier serve
-ssh -p 2222 new@<domain>  ───────────────────────────────────┘ (Ploi daemon)
+browser ── https://carrierbbs.com/        nginx ── public/**/index.html (static)
+        └─ wss://carrierbbs.com/ws        nginx ── 127.0.0.1:8080  ┐
+telnet carrierbbs.com 2323  ───────────────────────────────────────┤ php carrier serve
+ssh -p 2222 new@carrierbbs.com  ───────────────────────────────────┘ (Ploi daemon)
 ```
 
-There is no domain yet. Ploi wants a domain name for a site; use the final one when it
-exists. Until then everything below works the same with the server's IP in `DEMO_HOST` and
-`BASE_URI`.
+The domain is carrierbbs.com (registered; DNS not pointed yet). The site defaults to it: with
+`BASE_URI` and `DEMO_*` unset, canonical links, social cards and sitemap.xml use
+https://carrierbbs.com and /demo shows `telnet carrierbbs.com` and `ssh new@carrierbbs.com`.
+The board editor will live at editor.carrierbbs.com later; the site doesn't link to it yet.
 
 ## 1. The website
 
@@ -34,17 +35,23 @@ Ploi: Site, Environment. Start from `.env.example`:
 
 ```ini
 ENVIRONMENT=production
-BASE_URI=https://<domain>
+BASE_URI=https://carrierbbs.com
 
 # Empty: the docs come from getcarrier/docs (storage/docs/main), pulled on every deploy.
 DOCS_PATH=
 
-# The demo board. /ws is resolved against the page, so the browser opens wss://<domain>/ws.
+# The demo board. /ws is resolved against the page, so the browser opens wss://carrierbbs.com/ws.
 DEMO_WS_URL=/ws
-DEMO_HOST=<domain>
-DEMO_TELNET_PORT=2323
-DEMO_SSH_PORT=2222
+DEMO_HOST=carrierbbs.com
+DEMO_TELNET_PORT=23
+DEMO_SSH_PORT=22
 ```
+
+The ports are the ones shown in the commands on the site. 23 and 22 match the planned board
+deploy on Fly.io, which maps the standard ports to the board. If the board runs on this server
+instead, as in section 2, set `DEMO_TELNET_PORT=2323` and `DEMO_SSH_PORT=2222`. If the board
+runs on another host, point the nginx `/ws` block at it, or set `DEMO_WS_URL` to its
+`wss://.../ws` URL.
 
 These values are baked into the HTML at build time: after changing `.env`, deploy again.
 
@@ -81,7 +88,8 @@ php tempest site:check
 echo "Deployed"
 ```
 
-`composer build` is `static:clean`, `static:generate` and `docs:images`. Between the clean and
+`composer build` is `static:clean`, `static:generate`, `docs:images` and `site:sitemap`
+(sitemap.xml and robots.txt with `BASE_URI` as the base). Between the clean and
 the end of the generate (about a second) pages answer 404. Ploi's zero-downtime deployments
 avoid that if it matters.
 
@@ -174,7 +182,7 @@ LOG_LEVEL=info
 
 BBS_NAME="Carrier demo"
 BBS_SYSOP=<sysop handle>
-BBS_HOSTNAME=<domain>
+BBS_HOSTNAME=carrierbbs.com
 BBS_NODES=16
 
 TELNET_ADDRESS=0.0.0.0:2323
@@ -237,13 +245,13 @@ shown on /demo.
 ## 3. Check it
 
 ```bash
-curl -sI https://<domain>/docs/getting-started            # 200, text/html
-curl -sI https://<domain>/docs/images/main-menu.png       # 200, image/png
-curl -sI https://<domain>/nope                            # 404 with the site's 404 page
-telnet <domain> 2323                                      # the board's connect screen
-ssh -p 2222 new@<domain>                                  # the login matrix
+curl -sI https://carrierbbs.com/docs/getting-started            # 200, text/html
+curl -sI https://carrierbbs.com/docs/images/main-menu.png       # 200, image/png
+curl -sI https://carrierbbs.com/nope                            # 404 with the site's 404 page
+telnet carrierbbs.com 2323                                      # the board's connect screen
+ssh -p 2222 new@carrierbbs.com                                  # the login matrix
 ```
 
-Then open `https://<domain>/demo`: the terminal's title row says "connected" and shows the
+Then open `https://carrierbbs.com/demo`: the terminal's title row says "connected" and shows the
 connect screen. "no carrier" means the websocket didn't reach the board: check the daemon,
 `WEB_ADDRESS`, and the nginx `/ws` block.

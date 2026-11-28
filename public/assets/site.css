@@ -802,8 +802,7 @@ pre {
     margin: 0 0 var(--space-6);
 }
 
-.home-section__lead,
-.taste__item > p {
+.home-section__lead {
     max-width: 72ch;
     margin: 0 0 var(--space-4);
 }
@@ -817,7 +816,8 @@ pre {
 }
 
 .home-section p code,
-.box code {
+.home-section td code,
+.home-section figcaption code {
     padding: 1px 5px;
     background: var(--surface-sunken);
     border: 1px solid var(--line);
@@ -826,26 +826,6 @@ pre {
 
 .shots--home {
     margin-bottom: var(--space-8);
-}
-
-.box {
-    max-width: 1100px;
-}
-
-.box th[scope="row"] {
-    width: 120px;
-    color: var(--ink);
-    font-weight: 600;
-}
-
-.taste {
-    display: grid;
-    gap: var(--space-6);
-    max-width: 960px;
-}
-
-.taste .code {
-    margin: 0;
 }
 
 @media (max-width: 1199px) {
@@ -1014,4 +994,539 @@ code,
     flex: 1 1 0;
     width: 0;
     min-width: 0;
+}
+
+
+/*
+ * Homepage bands: full-width sections with their own ground, a content column between two
+ * hairline rails, and small square marks where a band's top edge meets the rails.
+ */
+
+.band {
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+}
+
+.band--raised {
+    background: var(--surface-raised);
+}
+
+.band--sunken {
+    background: var(--surface-sunken);
+}
+
+.band__inner {
+    position: relative;
+    max-width: 1394px;
+    margin: 0 auto;
+    padding: 96px var(--space-6);
+    border-right: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+}
+
+.band__inner::before,
+.band__inner::after {
+    content: "";
+    position: absolute;
+    top: -4px;
+    width: 7px;
+    height: 7px;
+    background: var(--line-strong);
+}
+
+.band__inner::before {
+    left: -4px;
+}
+
+.band__inner::after {
+    right: -4px;
+}
+
+.band__inner--top {
+    padding-bottom: var(--space-12);
+}
+
+.band__inner--bottom {
+    padding-top: var(--space-12);
+}
+
+.band__inner--bottom::before,
+.band__inner--bottom::after {
+    content: none;
+}
+
+.band__head {
+    max-width: 780px;
+    margin: 0 0 var(--space-12);
+}
+
+.band__head--center {
+    margin-right: auto;
+    margin-left: auto;
+    text-align: center;
+}
+
+.band__title {
+    margin: 0 0 var(--space-4);
+    font: 650 48px/52px var(--font-sans);
+    letter-spacing: -0.02em;
+}
+
+.band__head p {
+    margin: 0;
+    color: var(--ink-muted);
+    font: 400 18px/30px var(--font-sans);
+}
+
+.band p code,
+.band h3 code,
+.band figcaption code {
+    font-size: 0.875em;
+    padding: 1px 5px;
+    background: var(--surface-sunken);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+}
+
+.band--sunken p code {
+    background: var(--surface-raised);
+}
+
+/* One process: the wiring diagram at 2×, then two screens. */
+
+.wiring-stage {
+    display: flex;
+    justify-content: center;
+    margin: 0 0 var(--space-12);
+}
+
+.wiring {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    margin: 0;
+    font-size: 32px;
+    line-height: 32px;
+}
+
+.wiring .cr-term__body {
+    margin: 0;
+}
+
+.screens-pair {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-8);
+}
+
+/* Code next to the screen it draws, in tabs. */
+
+.showcase__tabs {
+    display: flex;
+    gap: var(--space-1);
+    width: max-content;
+    max-width: 100%;
+    margin: 0 0 var(--space-8);
+    padding: var(--space-1);
+    overflow-x: auto;
+    background: var(--surface-sunken);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+}
+
+.showcase__tabs [role="tab"] {
+    flex: none;
+    padding: var(--space-2) var(--space-4);
+    font: 600 14px/20px var(--font-sans);
+    color: var(--ink-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+
+.showcase__tabs [role="tab"]:hover {
+    color: var(--ink);
+}
+
+.showcase__tabs [role="tab"][aria-selected="true"] {
+    color: var(--ink);
+    background: var(--surface-raised);
+    border-color: var(--line-strong);
+}
+
+.showcase__panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calc(640px + 2 * var(--cell-width));
+    gap: var(--space-8);
+    align-items: start;
+}
+
+.showcase__panel + .showcase__panel {
+    margin-top: var(--space-16);
+}
+
+[data-tabs-ready] .showcase__panel + .showcase__panel {
+    margin-top: 0;
+}
+
+.showcase__source h3 {
+    margin: 0 0 var(--space-3);
+    font: 600 16px/26px var(--font-sans);
+}
+
+.showcase__source > p {
+    max-width: 62ch;
+    margin: 0 0 var(--space-6);
+}
+
+.showcase__source .code {
+    margin: 0;
+}
+
+.showcase__screen .shot-figure {
+    margin: 0;
+}
+
+.art-frame {
+    display: block;
+    width: calc(640px + 2 * var(--cell-width));
+    max-width: 100%;
+    margin: 0;
+}
+
+.art-frame__body {
+    margin: 0;
+}
+
+/* Kits: four cells in one strip, divided by the strip's own ground. */
+
+.kit-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.kit {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    background: var(--surface);
+}
+
+.kit .cr-tag {
+    align-self: flex-start;
+}
+
+.kit p {
+    margin: 0;
+    font: 400 14px/22px var(--font-sans);
+}
+
+.kit__command {
+    margin-top: auto !important;
+    padding-top: var(--space-2);
+}
+
+.kit__command code {
+    font-size: 13px !important;
+}
+
+.kit__note {
+    color: var(--ink-muted);
+    font: 500 12px/16px var(--font-sans) !important;
+    letter-spacing: 0.02em;
+}
+
+/* Door games: a rail of screens that bleeds to the window's edges. */
+
+.rail {
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding: 0 max(var(--space-6), calc((100vw - 1344px) / 2));
+    padding: 0 max(var(--space-6), calc((100vw - 1344px) / 2)) var(--space-6);
+}
+
+.rail__track {
+    display: flex;
+    gap: var(--space-8);
+    width: max-content;
+}
+
+.rail .shot-figure {
+    flex: none;
+    scroll-snap-align: start;
+}
+
+.door-code {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-8);
+}
+
+.door-code h3 {
+    margin: 0 0 var(--space-2);
+    font: 600 19px/28px var(--font-sans);
+}
+
+.door-code p {
+    max-width: 62ch;
+    margin: 0 0 var(--space-4);
+}
+
+.door-code .code {
+    margin: 0;
+}
+
+/* The live demo: the terminal waits for a click before it dials. */
+
+.demo-stage {
+    display: grid;
+    grid-template-columns: calc(640px + 2 * var(--cell-width)) minmax(0, 360px);
+    justify-content: center;
+    gap: var(--space-12);
+    align-items: start;
+}
+
+.demo-stage__side h3 {
+    margin: 0 0 var(--space-2);
+    font: 600 16px/26px var(--font-sans);
+}
+
+.demo-stage__side .code {
+    margin: 0 0 var(--space-6);
+}
+
+.demo-stage__side .cr-code {
+    background: var(--surface-raised);
+}
+
+.demo-stage .demo__actions {
+    margin: var(--space-4) 0 0;
+}
+
+.dial {
+    display: grid;
+    place-items: center;
+    width: 640px;
+    height: 400px;
+}
+
+.dial .demo__noscript {
+    padding: 0;
+}
+
+/* Start a board, then the lockup at 24×. */
+
+.steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+}
+
+.steps li {
+    counter-increment: step;
+}
+
+.steps h3 {
+    margin: 0 0 var(--space-2);
+    font: 600 19px/28px var(--font-sans);
+}
+
+.steps h3::before {
+    content: counter(step) ". ";
+    color: var(--ink-muted);
+}
+
+.steps p {
+    margin: 0 0 var(--space-4);
+}
+
+.steps .code {
+    margin: 0;
+}
+
+.cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-top: var(--space-12);
+}
+
+.band--cta .band__inner {
+    padding-bottom: var(--space-12);
+}
+
+.big-rule {
+    width: 100%;
+    max-width: none;
+}
+
+.big-lockup {
+    padding: var(--space-16) var(--space-6);
+    border-top: 1px solid var(--line);
+}
+
+.big-lockup img {
+    margin: 0 auto;
+    width: 1296px;
+    height: 144px;
+    image-rendering: pixelated;
+}
+
+.big-lockup .logo-light {
+    display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .big-lockup .logo-light {
+        display: none;
+    }
+}
+
+:root[data-theme="dark"] .big-lockup .logo-light {
+    display: none;
+}
+
+@media (max-width: 1439px) {
+    .wiring {
+        font-size: 16px;
+        line-height: 16px;
+    }
+
+    .big-lockup img {
+        width: 864px;
+        height: 96px;
+    }
+}
+
+@media (max-width: 1199px) {
+    .showcase__panel,
+    .demo-stage {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .demo-stage {
+        justify-items: start;
+    }
+
+    .kit-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .steps {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 720px;
+        margin: 0 auto;
+    }
+}
+
+@media (max-width: 959px) {
+    .band__inner {
+        padding-top: 64px;
+        padding-bottom: 64px;
+    }
+
+    .band__title {
+        font-size: 36px;
+        line-height: 44px;
+    }
+
+    .door-code {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .big-lockup img {
+        width: 432px;
+        height: 48px;
+    }
+}
+
+@media (max-width: 640px) {
+    .kit-strip {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 520px) {
+    .band__inner {
+        padding: 48px var(--space-4);
+        border: 0;
+    }
+
+    .band__inner::before,
+    .band__inner::after {
+        content: none;
+    }
+
+    .band__inner--top {
+        padding-bottom: var(--space-8);
+    }
+
+    .band__inner--bottom {
+        padding-top: var(--space-8);
+    }
+
+    .band__title {
+        font-size: 30px;
+        line-height: 38px;
+    }
+
+    .band__head p {
+        font-size: 16px;
+        line-height: 26px;
+    }
+
+    .rail {
+        scroll-padding: 0 var(--space-4);
+        padding: 0 var(--space-4) var(--space-4);
+    }
+
+    .big-lockup {
+        padding: var(--space-8) var(--space-4);
+    }
+
+    .big-lockup img {
+        width: 324px;
+        height: 36px;
+    }
+}
+
+@media (max-width: 380px) {
+    .big-lockup img {
+        width: 270px;
+        height: 30px;
+    }
+}
+
+.showcase .cr-code {
+    font-size: 13px;
+    line-height: 20px;
+}
+
+.band p code,
+.band figcaption code {
+    white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+    /* The terminal is 640px wide and scrolls; keep the Call button in view before it dials. */
+    .dial {
+        width: calc(100vw - 2 * var(--space-4) - 2 * var(--cell-width) - 2px);
+        max-width: 640px;
+    }
 }

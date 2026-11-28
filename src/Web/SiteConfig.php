@@ -7,13 +7,13 @@ namespace App\Web;
 final readonly class SiteConfig
 {
     public function __construct(
-        public string $baseUrl = '',
+        public string $baseUrl = 'https://carrierbbs.com',
         public string $repository = 'https://github.com/getcarrier/carrier',
         public string $packagist = 'https://packagist.org/packages/carrier/app',
         public string $demoWebsocketUrl = '/ws',
-        public string $demoHost = '',
-        public ?int $demoTelnetPort = 2323,
-        public ?int $demoSshPort = 2222,
+        public string $demoHost = 'carrierbbs.com',
+        public ?int $demoTelnetPort = 23,
+        public ?int $demoSshPort = 22,
     ) {
     }
 

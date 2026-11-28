@@ -59,3 +59,41 @@ if (navigator.clipboard) {
         });
     });
 }
+
+// Tabs: [data-tabs] holds a hidden tablist and one panel per tab. Without this script every
+// panel shows, one after another.
+document.querySelectorAll('[data-tabs]').forEach((container) => {
+    const list = container.querySelector('[role="tablist"]');
+    const tabs = [...list.querySelectorAll('[role="tab"]')];
+    const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
+
+    const select = (index, focus = false) => {
+        tabs.forEach((tab, i) => {
+            const selected = i === index;
+            tab.setAttribute('aria-selected', String(selected));
+            tab.tabIndex = selected ? 0 : -1;
+            panels[i].hidden = !selected;
+        });
+
+        if (focus) {
+            tabs[index].focus();
+        }
+    };
+
+    tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => select(index));
+        tab.addEventListener('keydown', (event) => {
+            const moves = { ArrowRight: 1, ArrowLeft: -1, Home: -index, End: tabs.length - 1 - index };
+
+            if (event.key in moves) {
+                event.preventDefault();
+                select((index + moves[event.key] + tabs.length) % tabs.length, true);
+            }
+        });
+    });
+
+    list.hidden = false;
+    container.dataset.tabsReady = '';
+    panels.forEach((panel) => panel.setAttribute('tabindex', '0'));
+    select(0);
+});

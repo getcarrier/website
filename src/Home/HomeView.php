@@ -60,6 +60,34 @@ final class HomeView implements View
         );
     }
 
+    /**
+     * Stock art from the board kit as `php carrier art:show <name> --html` renders it, kept in
+     * src/Home/art: the board name, sysop and tagline are filled in and every other code
+     * (`%VM1`, `%ET1`, `%ND`, …) is left as the artist typed it.
+     */
+    public function art(
+        string $name,
+        string $title,
+        string $label,
+    ): string {
+        return sprintf(
+            '<figure class="cr-term art-frame" role="img" aria-label="%s">%s<pre class="cr-term__body art-frame__body">%s</pre></figure>',
+            htmlspecialchars($label),
+            Screens::title($title),
+            rtrim((string) file_get_contents(__DIR__ . '/art/' . $name . '.html')),
+        );
+    }
+
+    public function installCommand(string $kit): string
+    {
+        return '<code>php carrier install ' . htmlspecialchars($kit) . '</code>';
+    }
+
+    public function wiring(): string
+    {
+        return Wiring::render();
+    }
+
     public function rule(string $pattern = '░░▒▒▓▓██▓▓▒▒░░'): string
     {
         return '<div class="cr-rule" aria-hidden="true">' . str_repeat($pattern, 16) . '</div>';

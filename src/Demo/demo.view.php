@@ -7,10 +7,10 @@ use App\Web\CodeBlocks;
     <section class="demo">
         <h1>Demo board</h1>
 
-        <div class="cr-term demo__term">
+        <div class="cr-term demo__term" data-terminal>
             <div class="cr-term__title" aria-hidden="true">╔═╡ <span class="name">Carrier demo</span> ╞═╡ <span class="status" data-status>offline</span> ╞<span class="fill">{{ str_repeat('═', 160) }}</span>╗</div>
             <div class="demo__screen">
-                <div id="terminal" :data-ws="$site->demoWebsocketUrl" role="application" aria-label="Board terminal, 80 by 25"></div>
+                <div data-screen :data-ws="$site->demoWebsocketUrl" role="application" aria-label="Board terminal, 80 by 25"></div>
                 <noscript><p class="demo__noscript">The browser terminal needs JavaScript.</p></noscript>
             </div>
         </div>
@@ -33,12 +33,7 @@ use App\Web\CodeBlocks;
         </div>
     </section>
 
-    <x-slot name="head">
-        <link rel="stylesheet" href="/assets/vendor/xterm/xterm.css">
-    </x-slot>
-
     <x-slot name="scripts">
-        <script src="/assets/vendor/xterm/xterm.js" defer></script>
         <script src="/assets/demo.js" defer></script>
     </x-slot>
 </x-page>

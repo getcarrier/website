@@ -104,7 +104,7 @@ mkdirSync(out, { recursive: true });
 
 // With CONTRAST=1, every element with its own text is checked against WCAG 2 AA: 4.5:1, or
 // 3:1 for large text (24px, or 18.66px bold). The ground is the first opaque background up
-// the tree. Board screens (inside .cr-term) are VGA art, not UI text, and are skipped.
+// the tree. Board screens (inside .cr-term) and aria-hidden decoration are skipped.
 const contrastFailures = new Set();
 
 function contrastAudit() {
@@ -143,7 +143,7 @@ function contrastAudit() {
     const failures = [];
 
     for (const element of document.querySelectorAll('body *')) {
-        if (element.closest('.cr-term, script, style, noscript, svg, [hidden], .visually-hidden')) {
+        if (element.closest('.cr-term, script, style, noscript, svg, [hidden], .visually-hidden, [aria-hidden="true"]')) {
             continue;
         }
 
@@ -201,7 +201,27 @@ for (const path of paths.length ? paths : ['/']) {
                 expression: "Promise.all([...document.images].map((image) => { image.loading = 'eager'; return image.complete ? null : new Promise((done) => { image.onload = image.onerror = done; }); }))",
                 awaitPromise: true,
             });
+            // Scroll through the page once so every image is decoded before the full-page capture.
+            await send('Runtime.evaluate', {
+                expression: `(async () => {
+                    for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight) {
+                        scrollTo({ top: y, behavior: 'instant' });
+                        await new Promise((done) => setTimeout(done, 60));
+                    }
+                    scrollTo({ top: 0, behavior: 'instant' });
+                    await Promise.all([...document.images].map((image) => image.decode().catch(() => null)));
+                })()`,
+                awaitPromise: true,
+            });
             await sleep(Number(process.env.WAIT ?? 600));
+            const broken = await send('Runtime.evaluate', {
+                expression: `[...document.images].filter((image) => image.complete && image.naturalWidth === 0).map((image) => image.src)`,
+                returnByValue: true,
+            });
+
+            for (const src of broken.result.value) {
+                errors.push(`image did not load on ${path}: ${src}`);
+            }
 
             const { result } = await send('Runtime.evaluate', {
                 expression: 'JSON.stringify([document.documentElement.scrollWidth, document.documentElement.scrollHeight, innerWidth])',

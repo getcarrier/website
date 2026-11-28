@@ -19,7 +19,8 @@
         "build": [
             "@php tempest static:clean --force",
             "@php tempest static:generate",
-            "@php tempest docs:images"
+            "@php tempest docs:images",
+            "@php tempest site:sitemap"
         ],
         "check": "@php tempest site:check",
         "tokens": "@php bin/tokens",

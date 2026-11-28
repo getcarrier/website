@@ -2,7 +2,8 @@
 
 The homepage, documentation and demo page for [Carrier](https://github.com/getcarrier/carrier),
 a framework for bulletin board systems in PHP 8.5. A [Tempest](https://tempestphp.com) app whose
-pages are generated to static HTML with `#[StaticPage]` and served by nginx.
+pages are generated to static HTML with `#[StaticPage]` and served by nginx. It will live at
+https://carrierbbs.com.
 
 The documentation is not in this repository. It is written in the monorepo's `docs/` folder,
 split read-only to [getcarrier/docs](https://github.com/getcarrier/docs), and pulled from there
@@ -40,7 +41,7 @@ the default `/ws`, proxied by nginx.
 ## Build it
 
 ```bash
-composer build         # static pages into public/, docs images into public/docs/images
+composer build         # static pages, docs images, sitemap.xml and robots.txt into public/
 composer check         # every internal link, anchor and asset in the build resolves
 ```
 
@@ -52,9 +53,10 @@ The build output is gitignored. Deploying, nginx and the demo board are in [DEPL
 src/Docs/            docs:pull, navigation from docs/README.md, pages, the /docs routes
 src/Docs/Markdown/   league/commonmark (GFM): GitHub heading anchors, link rewriting,
                      tempest/highlight code blocks, screenshots in Terminal frames
-src/Home/            the homepage and its words, from the monorepo README
+src/Home/            the homepage: words, code samples from the kits, the wiring diagram
+src/Home/art/        stock art with its markers, from `php carrier art:show <name> --html`
 src/Demo/            /demo: the board's browser client on xterm.js
-src/Web/             page shell, site config, 404 page, site:check
+src/Web/             page shell, site config, 404 page, site:check, site:sitemap
 public/assets/       tokens.css (from design/tokens.json via bin/tokens), components.css,
                      site.css, scripts, fonts, logos, xterm.js
 design/              the design system's tokens and component CSS

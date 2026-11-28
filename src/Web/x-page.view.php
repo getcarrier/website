@@ -28,6 +28,7 @@ $description ??= 'A framework for bulletin board systems in PHP 8.5. One process
     <meta property="og:title" :content="$fullTitle">
     <meta property="og:description" :content="$description">
     <meta property="og:type" content="website">
+    <meta property="og:url" :content="$site->baseUrl . ($canonical ?? '/')">
     <meta property="og:image" :content="$site->baseUrl . '/assets/brand/carrier-social.png'">
     <meta name="twitter:card" content="summary_large_image">
     <link :if="isset($canonical) && $site->baseUrl !== ''" rel="canonical" :href="$site->baseUrl . $canonical">
